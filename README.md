@@ -32,20 +32,45 @@ import metrics from "./data.json" with { type: "json" };
 export function get(name) { return metrics[name]; }
 ```
 
-With `preserveModules: true`, rolldown 1.1.3 emits `dist/data.js` as:
+With `preserveModules: true`, the emitted `dist/data.js` differs only in the final
+`export` line between the two rolldown versions.
+
+`dist/data.js` with **rolldown 1.1.2** (works):
 
 ```js
 //#region src/data.json
-var data_default = { aBeeZee: [...], Abel: [...] };
+var data_default = {
+	aBeeZee: [ 0, 920, -262, 0, 1e3, 481 ],
+	Abel: [ 0, 750, -250, 0, 1e3, 500 ]
+};
 //#endregion
-export { Abel, aBeeZee, data_default as default };  // <-- Abel / aBeeZee are NOT declared
+export { data_default as default };
 ```
 
-The named exports `Abel` / `aBeeZee` reference bindings that don't exist (they are
-only properties of `data_default`), so Node's ESM linker throws
-`Export '<key>' is not defined in module`. The named exports are not even used by
-the importer (it only reads the default export dynamically), yet they are emitted
-and break linking.
+`dist/data.js` with **rolldown 1.1.3** (broken):
+
+```js
+//#region src/data.json
+var data_default = {
+	aBeeZee: [ 0, 920, -262, 0, 1e3, 481 ],
+	Abel: [ 0, 750, -250, 0, 1e3, 500 ]
+};
+//#endregion
+export { Abel, aBeeZee, data_default as default };
+```
+
+The body (`data_default`) is identical; only the export list changes:
+
+```diff
+-export { data_default as default };
++export { Abel, aBeeZee, data_default as default };
+```
+
+The added named exports `Abel` / `aBeeZee` reference bindings that don't exist (they
+are only properties of `data_default`), so Node's ESM linker throws
+`Export '<key>' is not defined in module`. They are not even used by the importer
+(it only reads the default export dynamically), yet they are emitted and break
+linking.
 
 ## Versions
 
