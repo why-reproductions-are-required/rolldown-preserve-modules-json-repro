@@ -1,0 +1,15 @@
+{
+  "name": "rolldown-preserve-modules-json-repro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal reproduction: rolldown 1.1.3 emits undeclared named exports for default-imported JSON modules under preserveModules",
+  "scripts": {
+    "build": "node build.mjs",
+    "run-dist": "node --input-type=module -e \"import('./dist/index.js').then(m => console.log('LINK OK ->', m.get('aBeeZee')))\"",
+    "repro": "npm run build && npm run run-dist"
+  },
+  "devDependencies": {
+    "rolldown": "1.1.3"
+  }
+}
